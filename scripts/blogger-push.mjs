@@ -77,17 +77,16 @@ async function main() {
     state.lastPostId = latest.id;
     state.lastPublished = latest.published;
     state.lastPostUrl = latest.url;
+    state.seenPostIds = posts.map((post) => post.id);
     state.updatedAt = new Date().toISOString();
     saveState(state, "Inicializa cursor do Blogger sem enviar notificações");
     console.log("Primeira execução: cursor inicializado. Nenhuma notificação antiga foi enviada.");
     return;
   }
 
-  const cursorTime = Date.parse(state.lastPublished ?? 0);
-  const pending = posts.filter((post) =>
-    Date.parse(post.published) > cursorTime ||
-    (Date.parse(post.published) === cursorTime && post.id !== state.lastPostId)
-  );
+  const seen = new Set(state.seenPostIds ?? []);
+  if (state.lastPostId) seen.add(state.lastPostId);
+  const pending = posts.filter((post) => !seen.has(post.id));
 
   if (!pending.length) {
     console.log("Nenhuma nova publicação.");
@@ -130,6 +129,7 @@ async function main() {
     state.lastPostId = post.id;
     state.lastPublished = post.published;
     state.lastPostUrl = post.url;
+    state.seenPostIds = [...(state.seenPostIds ?? []), post.id].slice(-500);
     state.updatedAt = new Date().toISOString();
     saveState(state, `Registra push enviado: ${post.id}`);
     console.log(`Push aceito pelo OneSignal: ${post.title} (message id: ${result.id})`);
