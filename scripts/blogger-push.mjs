@@ -146,3 +146,5 @@ main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });
+
+// Execução acionada para verificar publicações recentes do Blogger.
