@@ -5,95 +5,116 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0d0d0d">
 <title>Gabriel Santos Oficial - Notificações</title>
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script id="onesignal-sdk" src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer onerror="window.oneSignalScriptFailed=true"></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   let oneSignalReady = false;
+  let oneSignalFailed = false;
+
+  function setStatus(message, subscribed) {
+    const status = document.getElementById("notificationStatus");
+    status.textContent = message;
+    status.className = subscribed ? "status subscribed" : "status";
+  }
 
   function updateNotificationButton(isSubscribed) {
     const button = document.getElementById("notificationButton");
-    const status = document.getElementById("notificationStatus");
-    const icon = document.getElementById("bellIcon");
-    if (!button || !status || !icon) return;
+    if (!button) return;
 
     button.disabled = false;
     if (isSubscribed) {
       button.classList.add("active");
-      button.innerHTML = '<span id="bellIcon" aria-hidden="true">✓</span> CANCELAR NOTIFICAÇÕES';
-      status.textContent = "Notificações ativadas neste navegador.";
-      status.className = "status subscribed";
+      button.innerHTML = '<span aria-hidden="true">✓</span> CANCELAR NOTIFICAÇÕES';
       button.setAttribute("aria-label", "Cancelar recebimento de notificações");
+      setStatus("Notificações ativadas neste navegador.", true);
     } else {
       button.classList.remove("active");
-      button.innerHTML = '<span id="bellIcon" aria-hidden="true">♧</span> ATIVAR NOTIFICAÇÕES';
-      status.textContent = "Ative para receber nossas notícias em primeira mão.";
-      status.className = "status";
+      button.innerHTML = '<span aria-hidden="true">♧</span> ATIVAR NOTIFICAÇÕES';
       button.setAttribute("aria-label", "Ativar notificações");
+      setStatus("Ative para receber nossas notícias em primeira mão.", false);
     }
   }
 
+  // Evita que a tela fique eternamente em CARREGANDO caso o navegador
+  // bloqueie o SDK ou não ofereça suporte a notificações push.
+  const startupWatchdog = setTimeout(function() {
+    if (!oneSignalReady) {
+      oneSignalFailed = true;
+      const button = document.getElementById("notificationButton");
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">↻</span> TENTAR NOVAMENTE';
+      setStatus("O sistema de notificações não respondeu. Abra esta página no Google Chrome atualizado e tente novamente.");
+    }
+  }, 12000);
+
   window.OneSignalDeferred.push(async function(OneSignal) {
     try {
+      if (!("serviceWorker" in navigator) || !("Notification" in window) || !("PushManager" in window)) {
+        throw new Error("Este navegador não oferece suporte a notificações push.");
+      }
+
       await OneSignal.init({
         appId: "c2f393f8-e2f1-492c-940c-c95fc34266d7"
       });
+
       oneSignalReady = true;
+      oneSignalFailed = false;
+      clearTimeout(startupWatchdog);
 
-      const subscription = OneSignal.User.PushSubscription;
-      updateNotificationButton(!!subscription.optedIn);
+      const push = OneSignal.User.PushSubscription;
+      updateNotificationButton(!!push.optedIn);
 
-      subscription.addEventListener("change", function(event) {
-        updateNotificationButton(!!(event.current && event.current.optedIn));
-        if (event.current && event.current.optedIn) {
+      push.addEventListener("change", function(event) {
+        const subscribed = !!(event.current && event.current.optedIn);
+        updateNotificationButton(subscribed);
+        if (subscribed) {
           setTimeout(function() {
             window.location.href = "https://gabrielsantosooficial.blogspot.com/?m=1";
-          }, 1500);
+          }, 1800);
         }
       });
     } catch (error) {
       console.error("Erro ao iniciar OneSignal:", error);
-      document.getElementById("notificationStatus").textContent =
-        "Não foi possível carregar as notificações. Atualize a página e tente novamente.";
+      oneSignalFailed = true;
+      clearTimeout(startupWatchdog);
+      const button = document.getElementById("notificationButton");
+      button.disabled = false;
+      button.innerHTML = '<span aria-hidden="true">↻</span> TENTAR NOVAMENTE';
+      setStatus("Não foi possível iniciar as notificações neste navegador. Use o Google Chrome atualizado e verifique se as notificações estão permitidas.");
     }
   });
 
   async function toggleNotifications() {
     const button = document.getElementById("notificationButton");
-    const status = document.getElementById("notificationStatus");
-    if (!oneSignalReady) {
-      status.textContent = "Carregando o sistema de notificações. Tente novamente em alguns segundos.";
+    if (!oneSignalReady || oneSignalFailed) {
+      setStatus("O sistema ainda não está disponível. Atualize a página no Google Chrome e tente novamente.");
       return;
     }
 
     button.disabled = true;
-    status.textContent = "Aguarde...";
-    try {
-      const subscription = window.OneSignalDeferred;
-      window.OneSignalDeferred.push(async function(OneSignal) {
-        try {
-          const push = OneSignal.User.PushSubscription;
-          if (push.optedIn) {
-            await push.optOut();
-            updateNotificationButton(false);
-            status.textContent = "Notificações desativadas neste navegador.";
-          } else {
-            await OneSignal.Slidedown.promptPush();
-            updateNotificationButton(!!push.optedIn);
-            if (!push.optedIn) {
-              status.textContent = "A autorização ainda não foi concluída. Selecione Permitir na solicitação do navegador.";
-            }
+    setStatus("Aguarde, estamos atualizando sua inscrição...", false);
+
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        const push = OneSignal.User.PushSubscription;
+        if (push.optedIn) {
+          await push.optOut();
+          updateNotificationButton(false);
+          setStatus("Notificações desativadas neste navegador.", false);
+        } else {
+          await OneSignal.Slidedown.promptPush();
+          updateNotificationButton(!!push.optedIn);
+          if (!push.optedIn) {
+            setStatus("Ainda não foi autorizada. Se o navegador perguntar, toque em Permitir.", false);
           }
-        } catch (error) {
-          console.error("Erro ao alterar inscrição:", error);
-          status.textContent = "Não foi possível alterar sua inscrição. Verifique a permissão de notificações do navegador.";
-        } finally {
-          button.disabled = false;
         }
-      });
-    } catch (error) {
-      button.disabled = false;
-      status.textContent = "Ocorreu um erro. Atualize a página e tente novamente.";
-    }
+      } catch (error) {
+        console.error("Erro ao alterar inscrição:", error);
+        setStatus("Não foi possível alterar a inscrição. Confira a permissão de notificações nas configurações do navegador.", false);
+      } finally {
+        button.disabled = false;
+      }
+    });
   }
 </script>
 <style>
@@ -130,9 +151,7 @@
     <h2 id="mainTitle">Receba as Notícias</h2>
     <p class="descricao">Ative as notificações e receba as principais notícias do <b>Gabriel Santos Oficial</b> diretamente no seu dispositivo.</p>
     <p class="orientacao">Você pode ativar ou cancelar o recebimento por aqui quando quiser.</p>
-    <button id="notificationButton" class="btn" type="button" onclick="toggleNotifications()" disabled>
-      CARREGANDO...
-    </button>
+    <button id="notificationButton" class="btn" type="button" onclick="toggleNotifications()" disabled>CARREGANDO...</button>
     <p id="notificationStatus" class="status" role="status" aria-live="polite">Conectando ao sistema de notificações...</p>
     <p class="small">Ao ativar, permita as notificações quando o navegador solicitar. Você pode voltar ao blog oficial após a ativação. O cancelamento vale para este navegador e dispositivo.</p>
   </section>
