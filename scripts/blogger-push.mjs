@@ -104,8 +104,8 @@ async function main() {
       app_id: APP_ID,
       target_channel: "push",
       included_segments: ["Total Subscriptions"],
-      headings: { pt: post.title.slice(0, 100) },
-      contents: { pt: description },
+      headings: { en: post.title.slice(0, 100), pt: post.title.slice(0, 100) },
+      contents: { en: description, pt: description },
       url: post.url,
       data: { blogger_post_id: post.id },
     };
