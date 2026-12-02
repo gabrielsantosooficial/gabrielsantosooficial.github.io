@@ -103,7 +103,7 @@ async function main() {
     const payload = {
       app_id: APP_ID,
       target_channel: "push",
-      included_segments: ["Subscribed Users"],
+      included_segments: ["Total Subscriptions"],
       headings: { pt: post.title.slice(0, 100) },
       contents: { pt: description },
       url: post.url,
