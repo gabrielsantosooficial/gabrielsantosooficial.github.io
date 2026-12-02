@@ -1,52 +1,141 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gabriel Santos Oficial - Ativar Notificações</title>
+<meta name="theme-color" content="#0d0d0d">
+<title>Gabriel Santos Oficial - Notificações</title>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "c2f393f8-e2f1-492c-940c-c95fc34266d7",
-    });
-    OneSignal.User.PushSubscription.addEventListener("change", function(e){
-      if(e.current.optedIn){
-        setTimeout(function(){
-          window.location.href = "https://gabrielsantosooficial.blogspot.com/?m=1";
-        }, 1500);
-      }
-    });
+  let oneSignalReady = false;
+
+  function updateNotificationButton(isSubscribed) {
+    const button = document.getElementById("notificationButton");
+    const status = document.getElementById("notificationStatus");
+    const icon = document.getElementById("bellIcon");
+    if (!button || !status || !icon) return;
+
+    button.disabled = false;
+    if (isSubscribed) {
+      button.classList.add("active");
+      button.innerHTML = '<span id="bellIcon" aria-hidden="true">✓</span> CANCELAR NOTIFICAÇÕES';
+      status.textContent = "Notificações ativadas neste navegador.";
+      status.className = "status subscribed";
+      button.setAttribute("aria-label", "Cancelar recebimento de notificações");
+    } else {
+      button.classList.remove("active");
+      button.innerHTML = '<span id="bellIcon" aria-hidden="true">♧</span> ATIVAR NOTIFICAÇÕES';
+      status.textContent = "Ative para receber nossas notícias em primeira mão.";
+      status.className = "status";
+      button.setAttribute("aria-label", "Ativar notificações");
+    }
+  }
+
+  window.OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.init({
+        appId: "c2f393f8-e2f1-492c-940c-c95fc34266d7"
+      });
+      oneSignalReady = true;
+
+      const subscription = OneSignal.User.PushSubscription;
+      updateNotificationButton(!!subscription.optedIn);
+
+      subscription.addEventListener("change", function(event) {
+        updateNotificationButton(!!(event.current && event.current.optedIn));
+        if (event.current && event.current.optedIn) {
+          setTimeout(function() {
+            window.location.href = "https://gabrielsantosooficial.blogspot.com/?m=1";
+          }, 1500);
+        }
+      });
+    } catch (error) {
+      console.error("Erro ao iniciar OneSignal:", error);
+      document.getElementById("notificationStatus").textContent =
+        "Não foi possível carregar as notificações. Atualize a página e tente novamente.";
+    }
   });
+
+  async function toggleNotifications() {
+    const button = document.getElementById("notificationButton");
+    const status = document.getElementById("notificationStatus");
+    if (!oneSignalReady) {
+      status.textContent = "Carregando o sistema de notificações. Tente novamente em alguns segundos.";
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Aguarde...";
+    try {
+      const subscription = window.OneSignalDeferred;
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          const push = OneSignal.User.PushSubscription;
+          if (push.optedIn) {
+            await push.optOut();
+            updateNotificationButton(false);
+            status.textContent = "Notificações desativadas neste navegador.";
+          } else {
+            await OneSignal.Slidedown.promptPush();
+            updateNotificationButton(!!push.optedIn);
+            if (!push.optedIn) {
+              status.textContent = "A autorização ainda não foi concluída. Selecione Permitir na solicitação do navegador.";
+            }
+          }
+        } catch (error) {
+          console.error("Erro ao alterar inscrição:", error);
+          status.textContent = "Não foi possível alterar sua inscrição. Verifique a permissão de notificações do navegador.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    } catch (error) {
+      button.disabled = false;
+      status.textContent = "Ocorreu um erro. Atualize a página e tente novamente.";
+    }
+  }
 </script>
 <style>
-  body{margin:0;font-family:Arial,sans-serif;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;min-height:100vh}
-  .topo{background:#1a1a1a;text-align:center;padding:25px 15px;border-bottom:3px solid #ff6a00}
-  .topo h1{color:#ff6a00;margin:10px 0 5px;font-size:28px}
-  .topo p{color:#aaa;margin:0;font-size:14px}
-  .meio{flex:1;display:flex;justify-content:center;align-items:center;padding:20px}
-  .card{background:#222;padding:30px;border-radius:16px;max-width:400px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);border:1px solid #333}
-  h2{color:#ff6a00;margin:0 0 10px}
-  p{color:#ccc;line-height:1.5;font-size:15px}
-  .btn{background:#ff6a00;color:#000;border:0;padding:16px 20px;border-radius:10px;font-weight:bold;font-size:17px;cursor:pointer;width:100%;margin-top:15px}
-  .small{font-size:12px;color:#777;margin-top:18px;line-height:1.4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#0d0d0d;color:#fff;display:flex;flex-direction:column;min-height:100vh}
+  .topo{background:#1a1a1a;text-align:center;padding:27px 15px 24px;border-bottom:3px solid #ff6a00}
+  .topo h1{color:#ff6a00;margin:0 0 7px;font-size:clamp(23px,5vw,30px);letter-spacing:.2px}
+  .topo p{color:#aaa;margin:0;font-size:13px}
+  .meio{flex:1;display:flex;justify-content:center;align-items:center;padding:28px 18px}
+  .card{background:linear-gradient(145deg,#242424,#191919);padding:34px 28px;border-radius:20px;max-width:430px;width:100%;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5);border:1px solid #383838}
+  .icone{width:76px;height:76px;margin:0 auto 20px;border-radius:22px;background:rgba(255,106,0,.12);border:1px solid rgba(255,106,0,.28);display:flex;align-items:center;justify-content:center;font-size:38px}
+  h2{color:#ff7a1a;margin:0 0 12px;font-size:24px}
+  .descricao{color:#ccc;line-height:1.6;font-size:15px;margin:0 0 10px}
+  .orientacao{color:#aaa;line-height:1.5;font-size:14px;margin:0}
+  .btn{background:#ff6a00;color:#111;border:0;padding:16px 18px;border-radius:11px;font-weight:800;font-size:15px;letter-spacing:.25px;cursor:pointer;width:100%;margin-top:22px;min-height:54px;transition:background .2s,transform .2s}
+  .btn:hover{background:#ff8126;transform:translateY(-1px)}
+  .btn:disabled{opacity:.65;cursor:wait;transform:none}
+  .btn.active{background:#247d4a;color:#fff}
+  .btn.active:hover{background:#2b9258}
+  .status{font-size:13px;color:#aaa;line-height:1.5;min-height:20px;margin:13px 0 0}
+  .status.subscribed{color:#79d99d}
+  .small{font-size:12px;color:#777;margin:22px 0 0;line-height:1.6}
+  @media(max-width:420px){.card{padding:29px 21px}.topo{padding:23px 12px}}
 </style>
 </head>
 <body>
-<div class="topo">
+<header class="topo">
   <h1>Gabriel Santos Oficial</h1>
   <p>gabrielsantosooficial.blogspot.com</p>
-</div>
-<div class="meio">
-  <div class="card">
-    <div style="font-size:50px">🔔</div>
-    <h2>Receba as Notícias</h2>
-    <p>Ative e receba as principais notícias do <b>Gabriel Santos Oficial</b> direto no seu celular!</p>
-    <p>Clique abaixo e depois em <b>Permitir</b>.</p>
-    <button class="btn" onclick="window.OneSignalDeferred.push(async function(OneSignal){ await OneSignal.Slidedown.promptPush(); });">🔔 ATIVAR NOTIFICAÇÕES</button>
-    <p class="small">Você voltará automaticamente para o nosso blog oficial.<br>Você pode desativar quando quiser no navegador.</p>
-  </div>
-</div>
+</header>
+<main class="meio">
+  <section class="card" aria-labelledby="mainTitle">
+    <div class="icone" aria-hidden="true">🔔</div>
+    <h2 id="mainTitle">Receba as Notícias</h2>
+    <p class="descricao">Ative as notificações e receba as principais notícias do <b>Gabriel Santos Oficial</b> diretamente no seu dispositivo.</p>
+    <p class="orientacao">Você pode ativar ou cancelar o recebimento por aqui quando quiser.</p>
+    <button id="notificationButton" class="btn" type="button" onclick="toggleNotifications()" disabled>
+      CARREGANDO...
+    </button>
+    <p id="notificationStatus" class="status" role="status" aria-live="polite">Conectando ao sistema de notificações...</p>
+    <p class="small">Ao ativar, permita as notificações quando o navegador solicitar. Você pode voltar ao blog oficial após a ativação. O cancelamento vale para este navegador e dispositivo.</p>
+  </section>
+</main>
 </body>
 </html>
