@@ -44,9 +44,15 @@ function getEntryUrl(entry) {
 }
 
 function getEntryImage(entry) {
-  if (entry["media$thumbnail"]?.url) return entry["media$thumbnail"].url;
   const html = entry.content?.$t ?? entry.summary?.$t ?? "";
-  return html.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] ?? null;
+  const imageFromPost = html.match(/<img[^>]+(?:src|data-src)=["']([^"']+)["']/i)?.[1];
+  const imageFromFeed = entry["media$thumbnail"]?.url ?? null;
+  const image = imageFromPost ?? imageFromFeed;
+  if (!image) return null;
+
+  // O Blogger costuma entregar media$thumbnail em s72-c (baixa resolução).
+  // Para URLs do próprio Blogger, solicita a versão de até 1600 px.
+  return image.replace(/\/s\d+(?:-[a-z0-9-]+)?\//i, "/s1600/");
 }
 
 async function main() {
