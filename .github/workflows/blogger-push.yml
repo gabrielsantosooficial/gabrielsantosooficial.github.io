@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - ".github/workflows/blogger-push.yml"
+      - "scripts/blogger-push.mjs"
 
 permissions:
   contents: write
