@@ -2,8 +2,11 @@ name: Blogger to OneSignal Push
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/blogger-push.yml"
 
 permissions:
   contents: write
