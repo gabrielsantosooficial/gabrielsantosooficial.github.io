@@ -57,7 +57,15 @@ function getEntryImage(entry) {
 
 async function main() {
   const state = JSON.parse(readFileSync(STATE_PATH, "utf8"));
-  const response = await fetch(FEED_URL, { headers: { "User-Agent": "GSO-Blogger-Push/1.0" } });
+  const feedUrl = `${FEED_URL}&_gso=${Date.now()}`;
+  const response = await fetch(feedUrl, {
+    cache: "no-store",
+    headers: {
+      "User-Agent": "GSO-Blogger-Push/1.1",
+      "Cache-Control": "no-cache, no-store, max-age=0",
+      "Pragma": "no-cache",
+    },
+  });
   if (!response.ok) throw new Error(`Blogger feed retornou HTTP ${response.status}`);
   const feed = await response.json();
   const entries = feed.feed?.entry ?? [];
@@ -76,6 +84,8 @@ async function main() {
   })).filter((post) => post.id && post.published && post.url);
 
   posts.sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
+  const latestVisible = posts.at(-1);
+  console.log(`Feed consultado sem cache: ${posts.length} publicação(ões). Mais recente: ${latestVisible.title} | ${latestVisible.published} | ${latestVisible.url}`);
 
   if (!state.initialized) {
     const latest = posts.at(-1);
