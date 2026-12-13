@@ -3,29 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#09090d">
-<title>Painel GSO | Notificações</title>
+<meta name="theme-color" content="#080711">
+<title>GSO Notícias | Central de notificações</title>
 <style>
-:root{color-scheme:dark;--bg:#09090d;--panel:#12131b;--line:#272936;--muted:#9295a7;--white:#f7f7fb;--orange:#ff762b;--orange2:#ff9b54;--green:#49d69a}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#382016 0,transparent 44%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
-.wrap{width:min(100% - 32px,760px);margin:auto;padding:28px 0 48px}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:30px}
-.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--orange),#ffb15e);display:grid;place-items:center;color:#171016;font-weight:950;font-size:19px;box-shadow:0 8px 28px #ff762b33}
-.brand strong{display:block;font-size:15px;letter-spacing:.04em}.brand span{display:block;color:var(--muted);font-size:12px}
-.pill{border:1px solid #245b48;background:#10251e;color:#80e5b7;padding:7px 11px;border-radius:99px;font-size:11px;font-weight:750;letter-spacing:.07em;white-space:nowrap}
-.hero{padding:30px 26px 26px;border:1px solid #342c2b;border-radius:25px;background:linear-gradient(145deg,#1a1920,#11121a 68%);box-shadow:0 24px 80px #0008;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-100px;top:-130px;background:#ff762b18;filter:blur(4px)}
-.eyebrow{color:var(--orange2);font-size:11px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
-h1{font-size:clamp(29px,7vw,43px);line-height:1.08;letter-spacing:-.04em;margin:12px 0}.sub{color:#b7b8c4;max-width:530px;margin:0}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-.stat{padding:15px 16px;border-radius:16px;background:#0c0d13;border:1px solid var(--line)}.stat small{display:block;color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase}.stat b{display:block;font-size:14px;margin-top:5px}
-.action{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px;border:1px solid #493126;background:linear-gradient(110deg,#251912,#17151a);border-radius:19px;margin-top:20px}
-.action h2{font-size:17px;margin:0 0 4px}.action p{color:#b6a9a4;font-size:13px;margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#21130d;text-decoration:none;font-weight:900;padding:14px 18px;border-radius:13px;white-space:nowrap;box-shadow:0 8px 25px #ff762b30;transition:.18s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
-.info{display:grid;gap:12px;margin-top:18px}.note{display:flex;gap:12px;padding:15px 16px;background:#101119;border:1px solid var(--line);border-radius:15px;color:#c4c5d0;font-size:13px}.ico{flex:none;color:var(--green);font-weight:900}
-footer{margin-top:24px;text-align:center;color:#6f7180;font-size:11px}
-@media(max-width:560px){.wrap{width:min(100% - 22px,760px);padding-top:18px}.hero{padding:24px 18px}.action{align-items:stretch;flex-direction:column}.btn{width:100%}.pill{font-size:9px;padding:6px 8px}.stats{gap:8px}.stat{padding:12px}}
+:root{color-scheme:dark;--bg:#080711;--panel:#11101d;--line:#29243c;--muted:#a6a1b8;--white:#faf9ff;--purple:#a855f7;--violet:#7c3aed;--green:#55dda5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#40216b 0,transparent 48%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{width:min(100% - 30px,790px);margin:auto;padding:26px 0 44px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(140deg,#c084fc,#7c3aed);display:grid;place-items:center;color:#fff;font-weight:950;font-size:21px;box-shadow:0 8px 30px #8b5cf655}
+.brand strong{display:block;letter-spacing:.07em;font-size:14px}.brand span{display:block;color:var(--muted);font-size:12px}
+.pill{border:1px solid #285b49;background:#10251e;color:#8af0c1;padding:7px 11px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:.07em;white-space:nowrap}
+.hero{padding:clamp(22px,5vw,34px);border:1px solid #332849;border-radius:26px;background:linear-gradient(145deg,#191426,#100f19 72%);box-shadow:0 24px 90px #0009;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-130px;top:-150px;background:#a855f722;filter:blur(5px);pointer-events:none}
+.eyebrow{color:#c084fc;font-size:11px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.06;letter-spacing:-.045em;margin:12px 0}.sub{color:#c2bdd0;max-width:560px;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:23px 0}
+.stat{padding:15px 16px;border-radius:16px;background:#0c0b14;border:1px solid var(--line)}.stat small{display:block;color:var(--muted);font-size:10px;letter-spacing:.09em;text-transform:uppercase}.stat b{display:block;font-size:14px;margin-top:5px}
+.action{padding:21px;border:1px solid #49336b;background:linear-gradient(120deg,#211631,#171321);border-radius:20px;margin-top:18px;position:relative}
+.action h2{font-size:18px;margin:0 0 4px}.action p{color:#bdb5ce;font-size:13px;margin:0 0 16px}
+label{display:block;color:#c8c1d7;font-size:12px;font-weight:700;margin:0 0 7px}
+input{width:100%;background:#0b0a13;color:#fff;border:1px solid #39304d;border-radius:12px;padding:14px 15px;font:inherit;outline:none}
+input:focus{border-color:#a855f7;box-shadow:0 0 0 3px #a855f722}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:12px;background:linear-gradient(135deg,#a855f7,#7c3aed);color:white;border:0;border-radius:13px;padding:15px 18px;font-weight:900;letter-spacing:.035em;cursor:pointer;box-shadow:0 9px 28px #7c3aed44;transition:.18s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.feedback{min-height:22px;margin:12px 1px 0;color:#c9c2d8;font-size:13px}.feedback.good{color:var(--green)}.feedback.bad{color:#ff9baf}
+.info{display:grid;gap:11px;margin-top:18px}.note{display:flex;gap:11px;padding:14px 15px;background:#0e0d17;border:1px solid var(--line);border-radius:15px;color:#c9c5d4;font-size:12px}.ico{flex:none;color:var(--green);font-weight:900}
+footer{margin-top:24px;text-align:center;color:#777187;font-size:11px}
+@media(max-width:520px){.wrap{width:min(100% - 22px,790px);padding-top:17px}.pill{font-size:9px;padding:6px 8px}.stats{gap:8px}.stat{padding:12px}.hero{border-radius:21px}}
 </style>
 </head>
 <body><main class="wrap">
@@ -33,14 +37,51 @@ footer{margin-top:24px;text-align:center;color:#6f7180;font-size:11px}
 <section class="hero">
 <div class="eyebrow">Painel do administrador</div>
 <h1>Suas notícias.<br>Na hora certa.</h1>
-<p class="sub">Controle o envio de notificações do Gabriel Santos Oficial. A publicação automática continua monitorando o Blogger em segundo plano.</p>
-<div class="stats"><div class="stat"><small>Automação</small><b>Verificação a cada 5 min</b></div><div class="stat"><small>Proteção</small><b>Bloqueio de duplicidade</b></div></div>
-<section class="action"><div><h2>Enviar notificação agora</h2><p>Executa a mesma rotina segura do automático e envia somente publicações ainda não notificadas.</p></div><a class="btn" href="https://github.com/gabrielsantosooficial/gabrielsantosooficial.github.io/actions/workflows/blogger-push.yml" target="_blank" rel="noopener">ABRIR ENVIO AGORA <span aria-hidden="true">↗</span></a></section>
+<p class="sub">Envie uma notificação manual com um toque. O sistema identifica as publicações recentes do Blogger e usa o mesmo histórico de segurança da automação.</p>
+<div class="stats"><div class="stat"><small>Automação</small><b>Verificação a cada 5 min</b></div><div class="stat"><small>Proteção</small><b>Uma notificação por publicação</b></div></div>
+<section class="action">
+<h2>Enviar notificação agora</h2>
+<p>Informe seu código privado de acesso. O painel vai acionar a verificação sem abrir o GitHub.</p>
+<form id="sendForm">
+<label for="accessCode">Código de acesso do administrador</label>
+<input id="accessCode" type="password" autocomplete="current-password" placeholder="Digite seu código de acesso" required>
+<button class="btn" id="sendButton" type="submit"><span aria-hidden="true">↗</span> ENVIAR NOTIFICAÇÃO AGORA</button>
+</form>
+<p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+</section>
 <div class="info">
-<div class="note"><span class="ico">✓</span><span><b>Sem notificações repetidas.</b> O envio manual e o automático usam o mesmo histórico de publicações e a mesma fila de execução.</span></div>
-<div class="note"><span class="ico">✓</span><span><b>Chave protegida.</b> A chave privada do OneSignal permanece nos segredos do GitHub; esta página não armazena credenciais.</span></div>
-<div class="note"><span class="ico">i</span><span>Ao tocar no botão, o GitHub será aberto. Entre na sua conta, toque em <b>Run workflow</b> e confirme. O GitHub executará a rotina; se não houver notícia nova, nada será enviado.</span></div>
+<div class="note"><span class="ico">✓</span><span><b>Sem duplicidade.</b> O envio manual e o automático executam a mesma rotina e compartilham o mesmo histórico de publicações.</span></div>
+<div class="note"><span class="ico">✓</span><span><b>Chaves protegidas.</b> As credenciais ficam somente nas variáveis privadas do servidor, nunca neste site.</span></div>
+<div class="note"><span class="ico">i</span><span>O botão inicia uma verificação. Se não houver publicação nova, nenhuma notificação será enviada. A confirmação de envio depende do processamento do sistema.</span></div>
 </div>
 </section>
 <footer>GABRIEL SANTOS OFICIAL · GSO NOTÍCIAS</footer>
-</main></body></html>
+</main>
+<script>
+const form=document.getElementById("sendForm");
+const button=document.getElementById("sendButton");
+const code=document.getElementById("accessCode");
+const feedback=document.getElementById("feedback");
+form.addEventListener("submit",async(event)=>{
+ event.preventDefault();
+ const token=code.value.trim();
+ if(!token){feedback.textContent="Digite seu código de acesso.";feedback.className="feedback bad";return;}
+ button.disabled=true;button.textContent="INICIANDO VERIFICAÇÃO...";
+ feedback.textContent="Conectando ao sistema seguro...";
+ feedback.className="feedback";
+ try{
+  const response=await fetch("/api/send-now",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:"{}"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.message||"Não foi possível iniciar o envio.");
+  feedback.textContent=result.message||"Solicitação recebida.";
+  feedback.className="feedback good";
+  code.value="";
+ }catch(error){
+  feedback.textContent=error.message||"Erro ao iniciar a verificação.";
+  feedback.className="feedback bad";
+ }finally{
+  button.disabled=false;button.innerHTML='<span aria-hidden="true">↗</span> ENVIAR NOTIFICAÇÃO AGORA';
+ }
+});
+</script>
+</body></html>
