@@ -74,14 +74,20 @@ async function main() {
     return;
   }
 
-  const posts = entries.map((entry) => ({
-    id: entry.id?.$t,
-    published: entry.published?.$t ?? entry.updated?.$t,
-    title: textFromHtml(entry.title?.$t ?? "Nova publicação"),
-    url: getEntryUrl(entry),
-    summary: textFromHtml(entry.summary?.$t ?? entry.content?.$t ?? ""),
-    image: getEntryImage(entry),
-  })).filter((post) => post.id && post.published && post.url);
+  const posts = entries.map((entry) => {
+    const rawTitle = entry.title?.$t ?? "Nova publicação";
+    const emphasizedTitle = rawTitle.match(/^\\s*\\*([^*]{2,100})\\*/)?.[1];
+    const firstLine = rawTitle.split(/\\r?\\n/)[0];
+    const shortTitle = textFromHtml(emphasizedTitle ?? firstLine).slice(0, 100) || "Nova publicação";
+    return {
+      id: entry.id?.$t,
+      published: entry.published?.$t ?? entry.updated?.$t,
+      title: shortTitle,
+      url: getEntryUrl(entry),
+      summary: textFromHtml(entry.summary?.$t ?? entry.content?.$t ?? ""),
+      image: getEntryImage(entry),
+    };
+  }).filter((post) => post.id && post.published && post.url);
 
   posts.sort((a, b) => Date.parse(a.published) - Date.parse(b.published));
   const latestVisible = posts.at(-1);
